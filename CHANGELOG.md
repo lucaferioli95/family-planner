@@ -2,6 +2,9 @@
 
 All notable changes to the Family Planner, newest first.
 
+## 1.6.2 - 2026-11-15
+- Phone back button: with a pop-up open (recipe, cook view, calendar, week check, add meal and so on) Back now closes the pop-up instead of leaving the app. With several pop-ups stacked, each Back closes the top one.
+
 ## 1.6.1 - 2026-11-10
 - Recipe view: long units no longer wrap onto a second line under the amount. Cucchiaino and cucchiaio now show as tsp and tbsp, and spicchio, pizzico, manciata, mazzetto, confezione, bustina and similar are abbreviated. The amount column also never wraps.
 

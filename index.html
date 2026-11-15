@@ -4905,10 +4905,37 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
         (i.rid ? '&#127858; ' : '') + esc(i.name) + tag + '</div>';
     }).join('') + '</div>';
   }
+  // Phone back button: while a pop-up is open it should close the pop-up, not leave
+  // the app. Opening a pop-up adds one history entry; Back removes it and we close
+  // the top pop-up. Closing a pop-up any other way removes the entry again.
+  let modalHist = false, ignorePop = 0;
+  function syncModalHistory(open){
+    try {
+      if(open && !modalHist){
+        history.pushState({mpModal: 1}, '');
+        modalHist = true;
+      } else if(!open && modalHist){
+        modalHist = false;
+        ignorePop++;
+        history.back();
+      }
+    } catch(e){}
+  }
+  window.addEventListener('popstate', function(){
+    if(ignorePop > 0){ ignorePop--; return; }
+    const backdrops = document.querySelectorAll('.mp-modal-backdrop');
+    if(!modalHist || !backdrops.length) return;
+    modalHist = false;                       // the browser already removed our entry
+    backdrops[backdrops.length - 1].click();  // same as tapping outside: runs its close handler
+    // A pop-up that cannot be dismissed right now (still loading) stays open, so
+    // put the entry back and Back keeps working next time.
+    if(document.querySelector('.mp-modal-backdrop') && !modalHist) syncModalHistory(true);
+  });
   function positionModals(){
     const vv = window.visualViewport;
     const backdrops = document.querySelectorAll('.mp-modal-backdrop');
     const body = document.body;
+    syncModalHistory(backdrops.length > 0);
     if(!backdrops.length){
       body.classList.remove('mp-modal-open');
       return;
@@ -7524,7 +7551,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
     return '<div class="mp-panel"><div class="mp-panel-head"><h2>Shopping list</h2></div>' +
       controls + shopChips + body + '</div>';
   }
-  const APP_VERSION = '1.6.1';
+  const APP_VERSION = '1.6.2';
   function renderFooter(){
     const pendingReset = pendingDelete === 'reset:all';
     return '<footer class="mp-footer">' +
