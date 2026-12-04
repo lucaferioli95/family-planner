@@ -2,6 +2,10 @@
 
 All notable changes to the Family Planner, newest first.
 
+## 1.6.3 - 2026-12-04
+- Extra portions are remembered: when you open a meal from the calendar, the recipe view now scales the quantities for the people it is for plus the extra portions you added (for example 2 people + 1 extra = 3 portions), and shows "+1 extra" next to the names.
+- New "Refresh" link in the footer: clears the cached files and reloads the latest version from the website. Your data is kept.
+
 ## 1.6.2 - 2026-11-15
 - Phone back button: with a pop-up open (recipe, cook view, calendar, week check, add meal and so on) Back now closes the pop-up instead of leaving the app. With several pop-ups stacked, each Back closes the top one.
 

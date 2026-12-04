@@ -895,6 +895,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
   let cookViewRecipeId = null;
   let cookViewPeople = [];
   let cookViewServings = null;
+  let cookViewExtra = 0;
   let knownRev = 0;
   let conflictPending = false;
   let savingInFlight = false;
@@ -3222,7 +3223,8 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
     const raw = btn.dataset.people || '';
     cookViewPeople = raw ? raw.split(',').filter(function(x){ return x; }) : [];
     const r = state.recipes.find(function(x){ return x.id === cookViewRecipeId; });
-    cookViewServings = cookViewPeople.length || (r ? (num(r.servings) || 1) : 1);
+    cookViewExtra = num(btn.dataset.extra) || 0;
+    cookViewServings = (cookViewPeople.length ? cookViewPeople.length + cookViewExtra : (r ? (num(r.servings) || 1) : 1));
     rerender();
   }
   function onCookServingsChange(el){
@@ -3253,7 +3255,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
   function closeCookView(){
     cookViewRecipeId = null;
     cookViewPeople = [];
-    cookViewServings = null;
+    cookViewServings = null; cookViewExtra = 0;
     rerender();
   }
   function openRecipeFromCook(id){
@@ -5711,7 +5713,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
       // "let me edit the grams". The quantities moved into the dots menu.
       '<div class="mp-meal-block-head"' +
         (matchedRecipe
-          ? ' data-rid="' + matchedRecipe.id + '" data-people="' + esc((choice.people||[]).join(',')) + '" onclick="openCookView(this)"'
+          ? ' data-rid="' + matchedRecipe.id + '" data-people="' + esc((choice.people||[]).join(',')) + '" data-extra="' + (num(choice.extra)||0) + '" onclick="openCookView(this)"'
           : ' onclick="toggleMealExpanded(\'' + choice.id + '\')"') + '>' +
         (isOpen ? '<span class="mp-meal-chevron">&#9662;</span>' : '') +
         '<span class="mp-meal-block-name">' + esc(choice.name) + '</span>' +
@@ -6623,6 +6625,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
     const forWhomHtml = '<div class="mp-cook-for">' +
       '<span class="mp-cook-for-label">Cooking for</span>' +
       (names.length ? names.map(function(n){ return '<span class="mp-cook-person">' + esc(n) + '</span>'; }).join('') : '') +
+      (cookViewExtra ? '<span class="mp-cook-person">+' + cookViewExtra + ' extra</span>' : '') +
       '<span class="mp-cook-servings">' +
         '<button type="button" class="mp-cook-step" onclick="stepCookServings(-1)" ' + (servingsNow<=1?'disabled':'') + '>&minus;</button>' +
         '<input type="text" inputmode="decimal" class="mp-cook-serv-input" id="cook-servings" value="' + esc(String(servingsNow)) + '" oninput="onCookServingsChange(this)">' +
@@ -7551,7 +7554,16 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
     return '<div class="mp-panel"><div class="mp-panel-head"><h2>Shopping list</h2></div>' +
       controls + shopChips + body + '</div>';
   }
-  const APP_VERSION = '1.6.2';
+  const APP_VERSION = '1.6.3';
+  function refreshApp(ev){
+    // Clears the service worker and cached files, then reloads from the website. Saved data is not touched.
+    if(ev) ev.preventDefault();
+    const b = ev && ev.target; if(b) b.textContent = 'Refreshing…';
+    const jobs = [];
+    try { if(navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); })); } catch(e){}
+    try { if(window.caches) jobs.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); })); } catch(e){}
+    Promise.all(jobs).catch(function(){}).then(function(){ return fetch(location.href, {cache:'reload'}).catch(function(){}); }).then(function(){ location.reload(); });
+  }
   function renderFooter(){
     const pendingReset = pendingDelete === 'reset:all';
     return '<footer class="mp-footer">' +
@@ -7560,7 +7572,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
         '<label class="mp-week-add mp-import-label">&#11014; Restore from file<input type="file" accept="application/json" onchange="importBackup(this)" style="display:none;"></label>' +
         '<button type="button" class="mp-reset-btn ' + (pendingReset?'mp-confirm':'') + '" onclick="resetAll()">' + (pendingReset?'Click again to confirm':'Start fresh') + '</button>' +
       '</div>' +
-      '<p class="mp-footer-ver">Family Planner version ' + APP_VERSION + ' &middot; Hosted on Cloudflare &middot; <a href="https://github.com/lucaferioli95/family-planner/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></p>' +
+      '<p class="mp-footer-ver">Family Planner version ' + APP_VERSION + ' &middot; Hosted on Cloudflare &middot; <a href="https://github.com/lucaferioli95/family-planner/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> &middot; <a href="#" id="refreshBtn" onclick="refreshApp(event)">Refresh</a></p>' +
     '</footer>';
   }
   // ---------- leftovers ----------
