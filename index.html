@@ -427,6 +427,9 @@ body.mp-scrolled .mp-tab { padding-top: 5px; }
 .mp-conflict-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .mp-conflict-note { font-size: 11px; color: var(--ink-soft); margin: 8px 0 0; }
 .mp-cook-modal { max-width: 820px; width: 100%; text-align: left; display: flex; flex-direction: column; max-height: 90vh; }
+.mp-viewtoggle { display:flex; gap:3px; background:var(--surface); border-radius:999px; padding:3px; width:max-content; margin:0 0 10px auto; }
+.mp-viewtoggle button { border:0; background:transparent; padding:5px 14px; border-radius:999px; font-size:13px; cursor:pointer; color:var(--ink); }
+.mp-viewtoggle button.on { background:var(--sage-deep,#5b7a5b); color:#fff; font-weight:600; }
 .mp-cook-title { font-size: 19px; font-weight: 700; color: var(--ink); margin: 0 0 2px; line-height: 1.3; }
 .mp-cook-meta { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; letter-spacing: 0; font-weight: 600; }
 .mp-cook-body { flex: 1; overflow-y: auto; min-height: 0; padding-right: 2px; touch-action: pan-y; }
@@ -3251,6 +3254,16 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
   }
   function closeMealMenu(){
     openMealMenu = null;
+  }
+  function openRecipeView(id){
+    // From the recipe list: the same read-only view as from the calendar, for 2 people by default.
+    openRecipeId = null;
+    cookViewRecipeId = id; cookViewPeople = []; cookViewExtra = 0; cookViewServings = 2;
+    rerender();
+  }
+  async function switchRecipeToView(id){
+    if(currentSaveStatus !== 'saved'){ setSaveStatus('saving'); const ok = await flushSave(); if(!ok){ rerender(); showMessage('Still not saved. Check your connection and try again.'); return; } }
+    openRecipeView(id);
   }
   function closeCookView(){
     cookViewRecipeId = null;
@@ -6658,6 +6671,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
 
     return '<div class="mp-modal-backdrop" onclick="closeCookView()">' +
       '<div class="mp-modal-card mp-cook-modal" onclick="event.stopPropagation()">' +
+        '<div class="mp-viewtoggle"><button type="button" class="on">View</button><button type="button" onclick="openRecipeFromCook(\'' + r.id + '\')">Edit</button></div>' +
         '<p class="mp-cook-title">' + esc(r.name) + '</p>' +
         '<p class="mp-cook-meta">' + metaBits.join(' · ') + '</p>' +
         forWhomHtml +
@@ -7260,6 +7274,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
 
     return '<div class="mp-modal-backdrop" onclick="closeRecipe()">' +
       '<div class="mp-modal-card mp-recipe-modal" onclick="event.stopPropagation()">' +
+        '<div class="mp-viewtoggle"><button type="button" onclick="switchRecipeToView(\'' + r.id + '\')">View</button><button type="button" class="on">Edit</button></div>' +
         '<textarea class="mp-recipe-name" id="recname_' + r.id + '" data-id="' + r.id + '" rows="1" oninput="onRecipeNameChange(this)" onfocus="this.dataset.original=this.value" onblur="onRecipeNameBlurCommit(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault(); this.blur();}">' + esc(r.name) + '</textarea>' +
         tabBar +
         '<div class="mp-recipe-panel">' + panel + '</div>' +
@@ -7315,7 +7330,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
         ? '<img class="mp-recipe-thumb" src="' + esc(r.photo) + '" alt="" loading="lazy" onerror="thumbFailed(this)" data-initial="' + esc((r.name||'?').trim().charAt(0).toUpperCase()) + '">'
         : '<span class="mp-recipe-thumb mp-recipe-thumb-blank">' + esc((r.name||'?').trim().charAt(0).toUpperCase()) + '</span>';
       cards += '<div class="mp-recipe-card ' + (hasUnresolved?'mp-recipe-card-warning':'') + '" data-rtype="' + esc(r.course||'') + '">' +
-        '<button type="button" class="mp-recipe-open" onclick="openRecipe(\'' + r.id + '\')">' +
+        '<button type="button" class="mp-recipe-open" onclick="openRecipeView(\'' + r.id + '\')">' +
           thumb +
           '<span class="mp-recipe-open-text">' +
             '<span class="mp-recipe-open-name">' + esc(r.name) +
@@ -7554,7 +7569,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
     return '<div class="mp-panel"><div class="mp-panel-head"><h2>Shopping list</h2></div>' +
       controls + shopChips + body + '</div>';
   }
-  const APP_VERSION = '1.6.3';
+  const APP_VERSION = '1.7.0';
   function refreshApp(ev){
     // Clears the service worker and cached files, then reloads from the website. Saved data is not touched.
     if(ev) ev.preventDefault();
