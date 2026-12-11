@@ -5209,6 +5209,9 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
   window.deleteWeek = deleteWeek;
   window.toggleMealExpanded = toggleMealExpanded;
   window.openRecipe = openRecipe;
+  window.openRecipeView = openRecipeView;
+  window.switchRecipeToView = switchRecipeToView;
+  window.refreshApp = refreshApp;
   window.openCookView = openCookView;
   window.openNewWeek = openNewWeek;
   window.closeNewWeek = closeNewWeek;
@@ -7569,7 +7572,7 @@ button, .mp-import-btn, .mp-photo-label { touch-action: manipulation; }
     return '<div class="mp-panel"><div class="mp-panel-head"><h2>Shopping list</h2></div>' +
       controls + shopChips + body + '</div>';
   }
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.7.1';
   function refreshApp(ev){
     // Clears the service worker and cached files, then reloads from the website. Saved data is not touched.
     if(ev) ev.preventDefault();

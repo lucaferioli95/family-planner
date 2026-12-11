@@ -2,6 +2,9 @@
 
 All notable changes to the Family Planner, newest first.
 
+## 1.7.1 - 2026-12-11
+- Fix: tapping a recipe in the Recipes tab (and the View toggle) did nothing; the new buttons were not connected. Also connects the footer Refresh link.
+
 ## 1.7.0 - 2026-12-11
 - Recipes tab: tapping a recipe now opens the same view as from the calendar (ingredients and instructions side by side, portions adjustable, 2 by default) instead of the edit screen.
 - New View | Edit toggle at the top of both screens to switch between reading and editing a recipe. Changes are saved before switching to View.
